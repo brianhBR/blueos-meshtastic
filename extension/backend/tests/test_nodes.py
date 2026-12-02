@@ -10,7 +10,7 @@ def test_format_node_marks_the_local_radio_and_scales_coordinates():
             "num": 7,
             "user": {"id": "!abcd", "longName": "DORIS-12", "shortName": "DORI"},
             "position": {"latitudeI": 473000000, "longitudeI": -1223000000, "altitude": 4, "time": 100, "locationSource": "LOC_EXTERNAL"},
-            "deviceMetrics": {"batteryLevel": 80},
+            "deviceMetrics": {"batteryLevel": 80, "voltage": 3.31},
             "lastHeard": 90,
             "snr": 6.5,
         },
@@ -19,7 +19,7 @@ def test_format_node_marks_the_local_radio_and_scales_coordinates():
     assert row["isSelf"] is True
     assert row["latitude"] == pytest.approx(47.3)
     assert row["longitude"] == pytest.approx(-122.3)
-    assert row["battery"] == 80
+    assert row["voltage"] == pytest.approx(3.31)
 
 
 def test_local_position_reports_age_from_the_uart_fix():

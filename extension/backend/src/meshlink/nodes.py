@@ -28,7 +28,7 @@ def format_node(node_id: str, node: dict[str, Any], my_node_num: int | None) -> 
         "hwModel": user.get("hwModel") or "",
         "lastHeard": node.get("lastHeard"),
         "snr": node.get("snr"),
-        "battery": metrics.get("batteryLevel"),
+        "voltage": metrics.get("voltage"),
         "latitude": _deg(position, "latitude"),
         "longitude": _deg(position, "longitude"),
         "altitude": position.get("altitude"),

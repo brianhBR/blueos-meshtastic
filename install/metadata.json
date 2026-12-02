@@ -1,0 +1,6 @@
+{
+  "name": "Mesh",
+  "website": "https://github.com/brianhBR/blueos-meshtastic",
+  "docker": "sailorman225/blueos-meshtastic",
+  "description": "Vehicle Meshtastic radio"
+}

@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
+import logging
 
 from robyn import Request, Response, Robyn
 
 from .hotspot import hotspot_ssid
 from .radio import session
+
+logger = logging.getLogger(__name__)
 
 SERVICE_METADATA = {
     "name": "Mesh",
@@ -80,7 +84,8 @@ def register_routes(app: Robyn) -> None:
         try:
             await asyncio.to_thread(session.connect, link, address)
         except Exception as exc:
-            return _json(502, {"error": str(exc), **session.status()})
+            logger.exception("connect failed")
+            return _json(502, {**session.status(), "error": str(exc)})
         return _json(200, session.status())
 
     @app.post("/api/v1/disconnect")
@@ -112,6 +117,33 @@ def register_routes(app: Robyn) -> None:
         except (RuntimeError, ValueError) as exc:
             return _json(409, {"error": str(exc)})
         return _json(200, result)
+
+    @app.get("/api/v1/paired")
+    async def paired(request):
+        try:
+            devices = await asyncio.to_thread(session.paired)
+        except Exception as exc:
+            return _json(200, {"devices": [], "error": str(exc)})
+        return _json(200, {"devices": devices})
+
+    @app.post("/api/v1/unpair")
+    async def unpair(request):
+        body = _body(request)
+        try:
+            await asyncio.to_thread(session.unpair, body.get("address") or "")
+        except RuntimeError as exc:
+            return _json(409, {"error": str(exc)})
+        return _json(200, {"ok": True})
+
+    @app.post("/api/v1/firmware")
+    async def firmware(request):
+        body = _body(request)
+        try:
+            blob = base64.b64decode(body.get("data") or "", validate=True)
+            await asyncio.to_thread(session.start_firmware, blob, body.get("name") or "")
+        except (ValueError, RuntimeError) as exc:
+            return _json(400, {"error": str(exc)})
+        return _json(202, {"ok": True})
 
     @app.post("/api/v1/reboot")
     async def reboot(request):

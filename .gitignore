@@ -8,3 +8,4 @@ node_modules/
 extension/frontend/dist/
 *.log
 .DS_Store
+install/*.tar

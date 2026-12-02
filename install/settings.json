@@ -1,0 +1,24 @@
+{
+  "ExposedPorts": {
+    "8096/tcp": {}
+  },
+  "HostConfig": {
+    "Privileged": true,
+    "Binds": [
+      "/dev:/dev:rw",
+      "/run/dbus:/run/dbus",
+      "/var/run/dbus:/var/run/dbus",
+      "/usr/blueos/extensions/meshtastic:/data"
+    ],
+    "ExtraHosts": [
+      "host.docker.internal:host-gateway"
+    ],
+    "PortBindings": {
+      "8096/tcp": [
+        {
+          "HostPort": "8096"
+        }
+      ]
+    }
+  }
+}

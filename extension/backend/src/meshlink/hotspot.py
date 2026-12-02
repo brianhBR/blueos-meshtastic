@@ -41,7 +41,7 @@ def pick_ssid(payload: Any, hostname: str) -> str:
 
 async def hotspot_ssid() -> str:
     hostname = socket.gethostname()
-    url = f"{settings.blueos_address.rstrip('/')}:{settings.wifi_port}/v2.0/wifi/status"
+    url = f"{settings.blueos_address.rstrip('/')}:{settings.wifi_port}/v1.0/hotspot_credentials"
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             response = await client.get(url)
