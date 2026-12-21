@@ -90,10 +90,11 @@ class RadioSession:
             self._link = ""
             self._address = ""
         if iface is not None:
-            try:
-                iface.close()
-            except Exception:
-                logger.exception("closing radio session")
+            closer = threading.Thread(target=_close_iface, args=(iface,), name="mesh-close", daemon=True)
+            closer.start()
+            closer.join(timeout=5)
+            if closer.is_alive():
+                logger.warning("radio session close did not finish")
             self._append("LINK", "disconnected")
 
     def status(self) -> dict[str, Any]:
@@ -267,8 +268,10 @@ class RadioSession:
                 except Exception as exc:
                     if _trigger_refused(exc):
                         raise RuntimeError("the radio refused to enter the bootloader. The update was not started.") from exc
-                    logger.info("dfu trigger returned: %s", exc)
+                    logger.info("dfu trigger returned: %s", exc or type(exc).__name__)
+                # The reboot write can leave the phone-API client stuck, so do not wait on it.
                 self.disconnect(cancel_reconnect=True)
+                _drop_link(address)
                 if self._ble_loop is None:
                     self._ble_loop = _BleLoop()
                 self._ble_loop.run(
@@ -639,6 +642,13 @@ def _existing_ble_device(address: str | None) -> Any | None:
     except Exception as exc:
         logger.warning("could not use the saved bluetooth device: %s", exc)
         return None
+
+
+def _close_iface(iface: Any) -> None:
+    try:
+        iface.close()
+    except Exception:
+        logger.exception("closing radio session")
 
 
 def _drop_link(address: str) -> None:
